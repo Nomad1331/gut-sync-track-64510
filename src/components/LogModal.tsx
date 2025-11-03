@@ -272,13 +272,14 @@ export const LogModal = ({ open, onOpenChange, onLogAdded }: LogModalProps) => {
           {/* Notes */}
           <div className="space-y-2">
             <Label>Notes (Optional)</Label>
-            <Textarea
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Any additional details..."
-              className="resize-none"
-              rows={3}
-            />
+        <Textarea
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          placeholder="Any additional details..."
+          className="resize-none"
+          rows={3}
+          maxLength={500}
+        />
           </div>
 
           <Button

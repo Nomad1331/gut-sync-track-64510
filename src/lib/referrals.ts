@@ -92,42 +92,15 @@ export const getUserBadges = async (userId: string): Promise<UserBadge[]> => {
 
 export const createReferral = async (referrerCode: string, referredUserId: string): Promise<boolean> => {
   try {
-    // Get referrer profile by referral code
-    const { data: referrerProfile, error: profileError } = await (supabase as any)
-      .from('profiles')
-      .select('id')
-      .eq('referral_code', referrerCode.toLowerCase())
-      .maybeSingle();
+    const { error } = await (supabase as any).rpc('create_referral', {
+      referrer_code: referrerCode,
+      referred_user_id: referredUserId,
+    });
 
-    if (profileError || !referrerProfile) {
-      console.error('Referrer not found:', profileError);
+    if (error) {
+      console.error('Error creating referral:', error);
       return false;
     }
-
-    // Don't allow self-referrals
-    if (referrerProfile.id === referredUserId) {
-      return false;
-    }
-
-    // Create referral record
-    const { error: insertError } = await (supabase as any)
-      .from('referrals')
-      .insert({
-        referrer_id: referrerProfile.id,
-        referred_id: referredUserId,
-        completed: false,
-      });
-
-    if (insertError) {
-      console.error('Error creating referral:', insertError);
-      return false;
-    }
-
-    // Update referred user's profile
-    await (supabase as any)
-      .from('profiles')
-      .update({ referred_by: referrerCode.toLowerCase() })
-      .eq('id', referredUserId);
 
     return true;
   } catch (error) {

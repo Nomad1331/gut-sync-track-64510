@@ -217,6 +217,10 @@ export type Database = {
         Args: { referred_user_id: string }
         Returns: undefined
       }
+      create_referral: {
+        Args: { referred_user_id: string; referrer_code: string }
+        Returns: undefined
+      }
       get_leaderboard: {
         Args: never
         Returns: {
